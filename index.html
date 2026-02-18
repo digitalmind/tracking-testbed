@@ -1,0 +1,1331 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>TrackLab — Tracking Testbed</title>
+
+        <!-- ============================================================
+    🔧 GTM CONTAINER ID — REPLACE WITH YOUR REAL VALUE
+    All other tracking IDs (GA4, Google Ads, Meta Pixel) are
+    configured inside your GTM container — not in this file.
+  ============================================================ -->
+        <script>
+            const GTM_ID = "GTM-P8B876WB"; // Google Tag Manager Container ID
+        </script>
+
+        <!-- ============================================================
+    📦 GOOGLE TAG MANAGER — Head snippet (the ONLY vendor script)
+  ============================================================ -->
+        <script>
+            (function (w, d, s, l, i) {
+                w[l] = w[l] || [];
+                w[l].push({
+                    "gtm.start": new Date().getTime(),
+                    event: "gtm.js",
+                });
+                var f = d.getElementsByTagName(s)[0],
+                    j = d.createElement(s),
+                    dl = l != "dataLayer" ? "&l=" + l : "";
+                j.async = true;
+                j.src = "https://www.googletagmanager.com/gtm.js?id=" + i + dl;
+                f.parentNode.insertBefore(j, f);
+            })(window, document, "script", "dataLayer", GTM_ID);
+        </script>
+
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap"
+            rel="stylesheet"
+        />
+
+        <style>
+            *,
+            *::before,
+            *::after {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            :root {
+                --bg: #09090f;
+                --surface: #11111c;
+                --surface2: #18182a;
+                --border: rgba(255, 255, 255, 0.08);
+                --accent: #6c63ff;
+                --accent2: #ff5e8a;
+                --accent3: #00e5c0;
+                --text: #f0f0f5;
+                --muted: #8888aa;
+                --radius: 12px;
+                --font-head: "Syne", sans-serif;
+                --font-body: "DM Sans", sans-serif;
+            }
+
+            html {
+                scroll-behavior: smooth;
+            }
+
+            body {
+                background: var(--bg);
+                color: var(--text);
+                font-family: var(--font-body);
+                font-size: 16px;
+                line-height: 1.6;
+                min-height: 100vh;
+                overflow-x: hidden;
+            }
+
+            /* ── NOISE TEXTURE OVERLAY ── */
+            body::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+                pointer-events: none;
+                z-index: 1000;
+                opacity: 0.4;
+            }
+
+            /* ── GLOW BLOBS ── */
+            .blob {
+                position: fixed;
+                border-radius: 50%;
+                filter: blur(120px);
+                pointer-events: none;
+                z-index: 0;
+                opacity: 0.15;
+            }
+            .blob-1 {
+                width: 600px;
+                height: 600px;
+                background: var(--accent);
+                top: -200px;
+                right: -200px;
+            }
+            .blob-2 {
+                width: 400px;
+                height: 400px;
+                background: var(--accent2);
+                bottom: 100px;
+                left: -100px;
+            }
+            .blob-3 {
+                width: 300px;
+                height: 300px;
+                background: var(--accent3);
+                top: 40%;
+                left: 40%;
+            }
+
+            /* ── LAYOUT ── */
+            .container {
+                max-width: 1100px;
+                margin: 0 auto;
+                padding: 0 24px;
+                position: relative;
+                z-index: 1;
+            }
+
+            /* ── NAV ── */
+            nav {
+                padding: 20px 0;
+                border-bottom: 1px solid var(--border);
+                backdrop-filter: blur(12px);
+                background: rgba(9, 9, 15, 0.7);
+                position: sticky;
+                top: 0;
+                z-index: 100;
+            }
+            nav .container {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+            .logo {
+                font-family: var(--font-head);
+                font-size: 20px;
+                font-weight: 800;
+                letter-spacing: -0.5px;
+                background: linear-gradient(
+                    90deg,
+                    var(--accent),
+                    var(--accent2)
+                );
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+            .logo span {
+                font-weight: 400;
+                opacity: 0.6;
+            }
+            .nav-badge {
+                font-size: 11px;
+                font-weight: 500;
+                letter-spacing: 1px;
+                text-transform: uppercase;
+                color: var(--accent3);
+                border: 1px solid rgba(0, 229, 192, 0.3);
+                padding: 4px 10px;
+                border-radius: 20px;
+            }
+
+            /* ── HERO ── */
+            .hero {
+                padding: 100px 0 60px;
+                text-align: center;
+            }
+            .hero-eyebrow {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                font-size: 12px;
+                letter-spacing: 2px;
+                text-transform: uppercase;
+                color: var(--accent3);
+                margin-bottom: 24px;
+                background: rgba(0, 229, 192, 0.08);
+                border: 1px solid rgba(0, 229, 192, 0.2);
+                padding: 6px 16px;
+                border-radius: 20px;
+            }
+            .hero-eyebrow::before {
+                content: "●";
+                font-size: 8px;
+                animation: pulse 2s infinite;
+            }
+            @keyframes pulse {
+                0%,
+                100% {
+                    opacity: 1;
+                }
+                50% {
+                    opacity: 0.2;
+                }
+            }
+
+            h1 {
+                font-family: var(--font-head);
+                font-size: clamp(42px, 7vw, 80px);
+                font-weight: 800;
+                line-height: 1.05;
+                letter-spacing: -2px;
+                margin-bottom: 24px;
+            }
+            h1 em {
+                font-style: normal;
+                background: linear-gradient(
+                    135deg,
+                    var(--accent) 0%,
+                    var(--accent2) 60%,
+                    #ff9a56 100%
+                );
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+            .hero-sub {
+                font-size: 18px;
+                color: var(--muted);
+                max-width: 520px;
+                margin: 0 auto 48px;
+                font-weight: 300;
+            }
+
+            /* ── FORM ── */
+            .hero-form {
+                display: flex;
+                gap: 12px;
+                max-width: 480px;
+                margin: 0 auto 16px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            .hero-form input {
+                flex: 1;
+                min-width: 220px;
+                background: var(--surface);
+                border: 1px solid var(--border);
+                color: var(--text);
+                font-family: var(--font-body);
+                font-size: 15px;
+                padding: 14px 18px;
+                border-radius: var(--radius);
+                outline: none;
+                transition: border-color 0.2s;
+            }
+            .hero-form input:focus {
+                border-color: var(--accent);
+            }
+            .hero-form input::placeholder {
+                color: var(--muted);
+            }
+
+            .btn-primary {
+                background: linear-gradient(
+                    135deg,
+                    var(--accent),
+                    var(--accent2)
+                );
+                color: white;
+                border: none;
+                font-family: var(--font-head);
+                font-size: 15px;
+                font-weight: 700;
+                padding: 14px 28px;
+                border-radius: var(--radius);
+                cursor: pointer;
+                transition:
+                    transform 0.15s,
+                    box-shadow 0.15s;
+                white-space: nowrap;
+            }
+            .btn-primary:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 30px rgba(108, 99, 255, 0.4);
+            }
+            .btn-primary:active {
+                transform: translateY(0);
+            }
+
+            .form-note {
+                font-size: 12px;
+                color: var(--muted);
+            }
+            .form-note a {
+                color: var(--accent);
+                text-decoration: none;
+            }
+
+            /* ── SUCCESS MESSAGE ── */
+            .success-msg {
+                display: none;
+                background: rgba(0, 229, 192, 0.1);
+                border: 1px solid rgba(0, 229, 192, 0.3);
+                color: var(--accent3);
+                padding: 14px 24px;
+                border-radius: var(--radius);
+                font-size: 15px;
+                max-width: 480px;
+                margin: 0 auto;
+                font-weight: 500;
+            }
+
+            /* ── PILLS / FEATURES ── */
+            .pills {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+                justify-content: center;
+                margin: 60px 0 40px;
+            }
+            .pill {
+                background: var(--surface);
+                border: 1px solid var(--border);
+                padding: 8px 16px;
+                border-radius: 30px;
+                font-size: 13px;
+                color: var(--muted);
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            .pill-dot {
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+            }
+
+            /* ── TRACKING PANEL ── */
+            .section-label {
+                font-family: var(--font-head);
+                font-size: 11px;
+                letter-spacing: 3px;
+                text-transform: uppercase;
+                color: var(--muted);
+                margin-bottom: 32px;
+                text-align: center;
+            }
+
+            .tracking-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+                gap: 16px;
+                margin-bottom: 60px;
+            }
+
+            .tracker-card {
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                padding: 20px;
+                transition:
+                    border-color 0.2s,
+                    transform 0.15s;
+            }
+            .tracker-card:hover {
+                border-color: rgba(255, 255, 255, 0.15);
+                transform: translateY(-2px);
+            }
+
+            .tracker-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 12px;
+            }
+            .tracker-name {
+                font-family: var(--font-head);
+                font-size: 14px;
+                font-weight: 700;
+            }
+            .tracker-status {
+                font-size: 10px;
+                letter-spacing: 1px;
+                text-transform: uppercase;
+                padding: 3px 8px;
+                border-radius: 20px;
+                font-weight: 600;
+            }
+            .status-placeholder {
+                background: rgba(255, 94, 138, 0.15);
+                color: var(--accent2);
+                border: 1px solid rgba(255, 94, 138, 0.3);
+            }
+            .status-gtm {
+                background: rgba(255, 160, 0, 0.15);
+                color: #ffa000;
+                border: 1px solid rgba(255, 160, 0, 0.3);
+            }
+            .tracker-id {
+                font-family: "Courier New", monospace;
+                font-size: 12px;
+                color: var(--muted);
+                background: var(--surface2);
+                padding: 6px 10px;
+                border-radius: 6px;
+                margin-bottom: 12px;
+                word-break: break-all;
+            }
+            .tracker-events {
+                font-size: 12px;
+                color: var(--muted);
+                margin-bottom: 14px;
+                line-height: 1.8;
+            }
+            .tracker-events strong {
+                color: var(--text);
+                font-weight: 500;
+            }
+
+            /* ── EVENT BUTTONS ── */
+            .event-grid {
+                display: grid;
+                gap: 16px;
+            }
+
+            .event-section {
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                padding: 24px;
+            }
+            .event-section h3 {
+                font-family: var(--font-head);
+                font-size: 14px;
+                font-weight: 700;
+                margin-bottom: 6px;
+            }
+            .event-section p {
+                font-size: 13px;
+                color: var(--muted);
+                margin-bottom: 16px;
+            }
+            .event-buttons {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px;
+            }
+
+            .btn-event {
+                font-family: var(--font-body);
+                font-size: 13px;
+                font-weight: 500;
+                padding: 8px 16px;
+                border-radius: 8px;
+                cursor: pointer;
+                border: 1px solid transparent;
+                transition: all 0.15s;
+                position: relative;
+            }
+            .btn-event:active {
+                transform: scale(0.97);
+            }
+
+            .btn-ga4 {
+                background: rgba(66, 133, 244, 0.12);
+                border-color: rgba(66, 133, 244, 0.3);
+                color: #4285f4;
+            }
+            .btn-ga4:hover {
+                background: rgba(66, 133, 244, 0.22);
+            }
+            .btn-gads {
+                background: rgba(52, 168, 83, 0.12);
+                border-color: rgba(52, 168, 83, 0.3);
+                color: #34a853;
+            }
+            .btn-gads:hover {
+                background: rgba(52, 168, 83, 0.22);
+            }
+            .btn-meta {
+                background: rgba(24, 119, 242, 0.12);
+                border-color: rgba(24, 119, 242, 0.3);
+                color: #1877f2;
+            }
+            .btn-meta:hover {
+                background: rgba(24, 119, 242, 0.22);
+            }
+            .btn-gtm {
+                background: rgba(255, 160, 0, 0.12);
+                border-color: rgba(255, 160, 0, 0.3);
+                color: #ffa000;
+            }
+            .btn-gtm:hover {
+                background: rgba(255, 160, 0, 0.22);
+            }
+            .btn-all {
+                background: rgba(108, 99, 255, 0.12);
+                border-color: rgba(108, 99, 255, 0.3);
+                color: var(--accent);
+            }
+            .btn-all:hover {
+                background: rgba(108, 99, 255, 0.22);
+            }
+
+            /* ── DATALAYER LOG ── */
+            .log-section {
+                margin: 40px 0 80px;
+            }
+            .log-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 12px;
+            }
+            .log-header h3 {
+                font-family: var(--font-head);
+                font-size: 15px;
+                font-weight: 700;
+            }
+            .btn-clear {
+                font-family: var(--font-body);
+                font-size: 12px;
+                padding: 5px 12px;
+                background: transparent;
+                border: 1px solid var(--border);
+                border-radius: 6px;
+                color: var(--muted);
+                cursor: pointer;
+                transition: all 0.15s;
+            }
+            .btn-clear:hover {
+                border-color: rgba(255, 255, 255, 0.2);
+                color: var(--text);
+            }
+
+            #event-log {
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                padding: 16px;
+                font-family: "Courier New", monospace;
+                font-size: 12px;
+                line-height: 1.8;
+                min-height: 120px;
+                max-height: 320px;
+                overflow-y: auto;
+                color: var(--muted);
+            }
+            .log-entry {
+                padding: 4px 0;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+                display: flex;
+                gap: 12px;
+                align-items: flex-start;
+            }
+            .log-time {
+                color: var(--accent3);
+                flex-shrink: 0;
+            }
+            .log-platform {
+                padding: 1px 6px;
+                border-radius: 4px;
+                font-size: 10px;
+                flex-shrink: 0;
+            }
+            .log-ga4 {
+                background: rgba(66, 133, 244, 0.2);
+                color: #4285f4;
+            }
+            .log-gads {
+                background: rgba(52, 168, 83, 0.2);
+                color: #34a853;
+            }
+            .log-meta {
+                background: rgba(24, 119, 242, 0.2);
+                color: #1877f2;
+            }
+            .log-gtm {
+                background: rgba(255, 160, 0, 0.2);
+                color: #ffa000;
+            }
+            .log-all {
+                background: rgba(108, 99, 255, 0.2);
+                color: var(--accent);
+            }
+            .log-msg {
+                color: var(--text);
+            }
+            .log-empty {
+                color: var(--muted);
+                font-style: italic;
+            }
+
+            /* ── TOAST ── */
+            #toast {
+                position: fixed;
+                bottom: 32px;
+                right: 32px;
+                background: var(--surface);
+                border: 1px solid var(--border);
+                color: var(--text);
+                font-family: var(--font-body);
+                font-size: 14px;
+                padding: 12px 20px;
+                border-radius: var(--radius);
+                z-index: 9999;
+                transform: translateY(80px);
+                opacity: 0;
+                transition:
+                    transform 0.3s ease,
+                    opacity 0.3s ease;
+                max-width: 320px;
+                box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            }
+            #toast.show {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            #toast .toast-icon {
+                margin-right: 8px;
+            }
+
+            /* ── GTM SETUP GUIDE ── */
+            .setup-guide {
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                padding: 24px;
+                margin-bottom: 60px;
+            }
+            .setup-guide h3 {
+                font-family: var(--font-head);
+                font-size: 15px;
+                font-weight: 700;
+                margin-bottom: 16px;
+            }
+            .setup-guide ol {
+                padding-left: 20px;
+                font-size: 13px;
+                color: var(--muted);
+                line-height: 2;
+            }
+            .setup-guide ol strong {
+                color: var(--text);
+                font-weight: 500;
+            }
+            .setup-guide code {
+                background: var(--surface2);
+                padding: 2px 6px;
+                border-radius: 4px;
+                font-size: 12px;
+            }
+
+            /* ── FOOTER ── */
+            footer {
+                border-top: 1px solid var(--border);
+                padding: 32px 0;
+                text-align: center;
+                font-size: 13px;
+                color: var(--muted);
+            }
+            footer strong {
+                color: var(--text);
+            }
+
+            @media (max-width: 600px) {
+                h1 {
+                    letter-spacing: -1px;
+                }
+                .hero {
+                    padding: 60px 0 40px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <!-- GTM noscript fallback -->
+        <noscript
+            ><iframe
+                src="https://www.googletagmanager.com/ns.html?id=GTM-P8B876WB"
+                height="0"
+                width="0"
+                style="display: none; visibility: hidden"
+            ></iframe
+        ></noscript>
+
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+
+        <!-- ── NAV ── -->
+        <nav>
+            <div class="container">
+                <div class="logo">Track<span>Lab</span></div>
+                <div class="nav-badge">Testing Environment</div>
+            </div>
+        </nav>
+
+        <!-- ── HERO SECTION ── -->
+        <section class="hero">
+            <div class="container">
+                <div class="hero-eyebrow">Live Tracking Testbed</div>
+                <h1>Fire Every Event.<br /><em>See Everything.</em></h1>
+                <p class="hero-sub">
+                    A GTM-powered lead gen page — all tracking (GA4, Google Ads,
+                    Meta Pixel) is routed through a single Google Tag Manager
+                    container via <code>dataLayer.push()</code>.
+                </p>
+
+                <!-- LEAD CAPTURE FORM — pushes lead event to dataLayer -->
+                <div class="hero-form" id="lead-form-wrap">
+                    <input
+                        type="email"
+                        id="lead-email"
+                        placeholder="your@email.com"
+                        autocomplete="email"
+                    />
+                    <button class="btn-primary" onclick="handleFormSubmit()">
+                        Get Early Access
+                    </button>
+                </div>
+                <div class="success-msg" id="success-msg">
+                    All lead events pushed to dataLayer! GTM will route to GA4,
+                    Google Ads, and Meta.
+                </div>
+                <div class="form-note">
+                    Submitting pushes <code>generate_lead</code> to dataLayer —
+                    GTM fires GA4, Google Ads conversion, and Meta Lead event
+                </div>
+
+                <div class="pills">
+                    <div class="pill">
+                        <div class="pill-dot" style="background: #ffa000"></div>
+                        GTM (container)
+                    </div>
+                    <div class="pill">
+                        <div class="pill-dot" style="background: #4285f4"></div>
+                        GA4 (via GTM)
+                    </div>
+                    <div class="pill">
+                        <div class="pill-dot" style="background: #34a853"></div>
+                        Google Ads (via GTM)
+                    </div>
+                    <div class="pill">
+                        <div class="pill-dot" style="background: #1877f2"></div>
+                        Meta Pixel (via GTM)
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="container">
+            <!-- ── TRACKER STATUS CARDS ── -->
+            <p class="section-label">GTM Tag Configuration</p>
+            <div class="tracking-grid">
+                <div class="tracker-card">
+                    <div class="tracker-header">
+                        <span class="tracker-name">Google Tag Manager</span>
+                        <span class="tracker-status status-gtm">Container</span>
+                    </div>
+                    <div class="tracker-id" id="display-gtm">GTM-P8B876WB</div>
+                    <div class="tracker-events">
+                        The single script on this page. All events are pushed to
+                        <strong>dataLayer</strong> and GTM routes them to the
+                        correct platform tags.
+                    </div>
+                </div>
+
+                <div class="tracker-card">
+                    <div class="tracker-header">
+                        <span class="tracker-name">GA4 (via GTM)</span>
+                        <span class="tracker-status status-placeholder"
+                            >Configure in GTM</span
+                        >
+                    </div>
+                    <div class="tracker-id">
+                        Add GA4 Configuration + Event tags in GTM
+                    </div>
+                    <div class="tracker-events">
+                        Events: <strong>page_view</strong> ·
+                        <strong>generate_lead</strong> ·
+                        <strong>view_item</strong> ·
+                        <strong>begin_checkout</strong> ·
+                        <strong>sign_up</strong> · custom events
+                    </div>
+                </div>
+
+                <div class="tracker-card">
+                    <div class="tracker-header">
+                        <span class="tracker-name">Google Ads (via GTM)</span>
+                        <span class="tracker-status status-placeholder"
+                            >Configure in GTM</span
+                        >
+                    </div>
+                    <div class="tracker-id">
+                        Add Google Ads Conversion Tracking tag in GTM
+                    </div>
+                    <div class="tracker-events">
+                        Trigger on <strong>generate_lead</strong> and
+                        <strong>purchase</strong> dataLayer events. Set
+                        conversion value from dataLayer variables.
+                    </div>
+                </div>
+
+                <div class="tracker-card">
+                    <div class="tracker-header">
+                        <span class="tracker-name">Meta Pixel (via GTM)</span>
+                        <span class="tracker-status status-placeholder"
+                            >Configure in GTM</span
+                        >
+                    </div>
+                    <div class="tracker-id">
+                        Add Meta Pixel tag (Community Template) in GTM
+                    </div>
+                    <div class="tracker-events">
+                        Trigger on <strong>page_view</strong> ·
+                        <strong>generate_lead</strong> ·
+                        <strong>view_content</strong> ·
+                        <strong>complete_registration</strong> dataLayer events
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── GTM SETUP GUIDE ── -->
+            <p class="section-label">GTM Setup Guide</p>
+            <div class="setup-guide">
+                <h3>How to wire this up in your GTM container</h3>
+                <ol>
+                    <li>
+                        <strong>GA4 Configuration Tag</strong> — Type: Google
+                        Analytics: GA4 Configuration. Measurement ID:
+                        <code>G-XXXXXXXXXX</code>. Trigger: All Pages.
+                    </li>
+                    <li>
+                        <strong>GA4 Event Tags</strong> — Create one per event
+                        (e.g. <code>generate_lead</code>,
+                        <code>view_item</code>). Trigger: Custom Event matching
+                        the <code>event</code> name pushed to dataLayer.
+                    </li>
+                    <li>
+                        <strong>Google Ads Conversion Tag</strong> — Type:
+                        Google Ads Conversion Tracking. Conversion ID + Label
+                        from your Google Ads account. Trigger: Custom Event
+                        <code>generate_lead</code>. Use dataLayer variables for
+                        <code>value</code> and <code>currency</code>.
+                    </li>
+                    <li>
+                        <strong>Meta Pixel Tag</strong> — Use the
+                        <strong>Facebook Pixel</strong> template from the
+                        Community Template Gallery. Set your Pixel ID. Create
+                        triggers for each standard event (<code>PageView</code>,
+                        <code>Lead</code>, <code>ViewContent</code>, etc.)
+                        mapped to the corresponding dataLayer events.
+                    </li>
+                    <li>
+                        <strong>DataLayer Variables</strong> — Create variables
+                        for: <code>event_value</code>,
+                        <code>event_currency</code>, <code>event_method</code>,
+                        <code>event_content_name</code>, <code>form_id</code> to
+                        pass dynamic data into your tags.
+                    </li>
+                </ol>
+            </div>
+
+            <!-- ── MANUAL EVENT BUTTONS ── -->
+            <p class="section-label">Manual Event Triggers</p>
+            <div class="event-grid">
+                <div class="event-section">
+                    <h3>GA4 Events</h3>
+                    <p>
+                        Pushes GA4 recommended events to
+                        <code>dataLayer</code> — configure GA4 Event tags in GTM
+                        to catch these
+                    </p>
+                    <div class="event-buttons">
+                        <button
+                            class="btn-event btn-ga4"
+                            onclick="pushEvent('page_view')"
+                        >
+                            page_view
+                        </button>
+                        <button
+                            class="btn-event btn-ga4"
+                            onclick="
+                                pushEvent('generate_lead', {
+                                    event_method: 'manual',
+                                })
+                            "
+                        >
+                            generate_lead
+                        </button>
+                        <button
+                            class="btn-event btn-ga4"
+                            onclick="
+                                pushEvent('view_item', {
+                                    event_content_name: 'Test Product',
+                                })
+                            "
+                        >
+                            view_item
+                        </button>
+                        <button
+                            class="btn-event btn-ga4"
+                            onclick="
+                                pushEvent('begin_checkout', {
+                                    event_currency: 'USD',
+                                    event_value: 99,
+                                })
+                            "
+                        >
+                            begin_checkout
+                        </button>
+                        <button
+                            class="btn-event btn-ga4"
+                            onclick="
+                                pushEvent('sign_up', { event_method: 'email' })
+                            "
+                        >
+                            sign_up
+                        </button>
+                        <button
+                            class="btn-event btn-ga4"
+                            onclick="
+                                pushEvent('scroll', { percent_scrolled: 90 })
+                            "
+                        >
+                            scroll
+                        </button>
+                        <button
+                            class="btn-event btn-ga4"
+                            onclick="
+                                pushEvent('click', { link_text: 'Test CTA' })
+                            "
+                        >
+                            click
+                        </button>
+                        <button
+                            class="btn-event btn-ga4"
+                            onclick="
+                                pushEvent('custom_test_event', {
+                                    source: 'manual',
+                                })
+                            "
+                        >
+                            custom_test_event
+                        </button>
+                    </div>
+                </div>
+
+                <div class="event-section">
+                    <h3>Google Ads Conversion Events</h3>
+                    <p>
+                        Pushes conversion-style events — configure Google Ads
+                        Conversion tags in GTM to fire on these
+                    </p>
+                    <div class="event-buttons">
+                        <button
+                            class="btn-event btn-gads"
+                            onclick="
+                                pushEvent('generate_lead', {
+                                    event_value: 1,
+                                    event_currency: 'USD',
+                                    conversion_type: 'lead',
+                                })
+                            "
+                        >
+                            Lead Conversion
+                        </button>
+                        <button
+                            class="btn-event btn-gads"
+                            onclick="
+                                pushEvent('purchase', {
+                                    event_value: 199,
+                                    event_currency: 'USD',
+                                    conversion_type: 'purchase',
+                                })
+                            "
+                        >
+                            Purchase ($199)
+                        </button>
+                        <button
+                            class="btn-event btn-gads"
+                            onclick="
+                                pushEvent('generate_lead', {
+                                    event_value: 1,
+                                    event_currency: 'USD',
+                                    conversion_type: 'form_submit',
+                                })
+                            "
+                        >
+                            Submit Lead Form
+                        </button>
+                        <button
+                            class="btn-event btn-gads"
+                            onclick="
+                                pushEvent('sign_up', {
+                                    event_value: 1,
+                                    event_currency: 'USD',
+                                    conversion_type: 'signup',
+                                })
+                            "
+                        >
+                            Sign Up
+                        </button>
+                    </div>
+                </div>
+
+                <div class="event-section">
+                    <h3>Meta Pixel Events</h3>
+                    <p>
+                        Pushes Meta-standard event names — configure Meta Pixel
+                        tags in GTM to fire on these
+                    </p>
+                    <div class="event-buttons">
+                        <button
+                            class="btn-event btn-meta"
+                            onclick="
+                                pushEvent('page_view', {
+                                    platform_hint: 'meta',
+                                })
+                            "
+                        >
+                            PageView
+                        </button>
+                        <button
+                            class="btn-event btn-meta"
+                            onclick="
+                                pushEvent('generate_lead', {
+                                    platform_hint: 'meta',
+                                })
+                            "
+                        >
+                            Lead
+                        </button>
+                        <button
+                            class="btn-event btn-meta"
+                            onclick="
+                                pushEvent('view_content', {
+                                    event_content_name: 'Test',
+                                })
+                            "
+                        >
+                            ViewContent
+                        </button>
+                        <button
+                            class="btn-event btn-meta"
+                            onclick="
+                                pushEvent('initiate_checkout', {
+                                    event_value: 99,
+                                    event_currency: 'USD',
+                                })
+                            "
+                        >
+                            InitiateCheckout
+                        </button>
+                        <button
+                            class="btn-event btn-meta"
+                            onclick="pushEvent('complete_registration')"
+                        >
+                            CompleteRegistration
+                        </button>
+                        <button
+                            class="btn-event btn-meta"
+                            onclick="pushEvent('contact')"
+                        >
+                            Contact
+                        </button>
+                        <button
+                            class="btn-event btn-meta"
+                            onclick="
+                                pushEvent('custom_test_event', {
+                                    platform_hint: 'meta',
+                                })
+                            "
+                        >
+                            Custom Event
+                        </button>
+                    </div>
+                </div>
+
+                <div class="event-section">
+                    <h3>Raw dataLayer Push</h3>
+                    <p>
+                        Pushes arbitrary events to
+                        <code>window.dataLayer</code> — use Custom Event
+                        triggers in GTM
+                    </p>
+                    <div class="event-buttons">
+                        <button
+                            class="btn-event btn-gtm"
+                            onclick="pushEvent('cta_click', { cta: 'hero' })"
+                        >
+                            cta_click
+                        </button>
+                        <button
+                            class="btn-event btn-gtm"
+                            onclick="pushEvent('form_start')"
+                        >
+                            form_start
+                        </button>
+                        <button
+                            class="btn-event btn-gtm"
+                            onclick="
+                                pushEvent('form_submit', {
+                                    form_id: 'lead-form',
+                                })
+                            "
+                        >
+                            form_submit
+                        </button>
+                        <button
+                            class="btn-event btn-gtm"
+                            onclick="
+                                pushEvent('scroll_depth', { depth: '50%' })
+                            "
+                        >
+                            scroll_depth
+                        </button>
+                        <button
+                            class="btn-event btn-gtm"
+                            onclick="
+                                pushEvent('outbound_click', {
+                                    url: 'https://example.com',
+                                })
+                            "
+                        >
+                            outbound_click
+                        </button>
+                        <button
+                            class="btn-event btn-gtm"
+                            onclick="pushEvent('video_play', { title: 'demo' })"
+                        >
+                            video_play
+                        </button>
+                    </div>
+                </div>
+
+                <div class="event-section">
+                    <h3>Fire All Platforms</h3>
+                    <p>
+                        Single dataLayer push — GTM routes to GA4 + Google Ads +
+                        Meta simultaneously
+                    </p>
+                    <div class="event-buttons">
+                        <button
+                            class="btn-event btn-all"
+                            onclick="
+                                pushEvent('generate_lead', {
+                                    event_method: 'all_platforms_test',
+                                    event_value: 1,
+                                    event_currency: 'USD',
+                                })
+                            "
+                        >
+                            Fire Lead (All)
+                        </button>
+                        <button
+                            class="btn-event btn-all"
+                            onclick="
+                                pushEvent('cta_click', {
+                                    cta: 'hero',
+                                    link_text: 'Test CTA',
+                                    event_content_name: 'CTA',
+                                })
+                            "
+                        >
+                            Fire CTA Click (All)
+                        </button>
+                        <button
+                            class="btn-event btn-all"
+                            onclick="
+                                pushEvent('sign_up', {
+                                    event_method: 'email',
+                                    event_value: 1,
+                                    event_currency: 'USD',
+                                })
+                            "
+                        >
+                            Fire Sign Up (All)
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── EVENT LOG ── -->
+            <div class="log-section">
+                <div class="log-header">
+                    <h3>
+                        dataLayer Event Log
+                        <span
+                            style="
+                                color: var(--muted);
+                                font-weight: 400;
+                                font-size: 13px;
+                            "
+                            >(all pushes — verify in GTM Preview mode)</span
+                        >
+                    </h3>
+                    <button class="btn-clear" onclick="clearLog()">
+                        Clear Log
+                    </button>
+                </div>
+                <div id="event-log">
+                    <div class="log-empty">
+                        Events you fire will appear here...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── FOOTER ── -->
+        <footer>
+            <div class="container">
+                <p>
+                    <strong>TrackLab</strong> — Replace GTM-P8B876WB at the top
+                    of this file, then configure all tags inside your GTM
+                    container.
+                </p>
+                <p style="margin-top: 8px">
+                    Use <strong>GTM Preview</strong> to verify that dataLayer
+                    events trigger the correct tags.
+                </p>
+            </div>
+        </footer>
+
+        <div id="toast"></div>
+
+        <!-- ============================================================
+    TRACKING — All events go through dataLayer.push() only.
+    GTM handles routing to GA4, Google Ads, and Meta Pixel.
+  ============================================================ -->
+        <script>
+            // ── DOM helpers ──────────────────────────────────
+            const log = document.getElementById("event-log");
+            const toast = document.getElementById("toast");
+
+            function addLog(eventName, data) {
+                const empty = log.querySelector(".log-empty");
+                if (empty) empty.remove();
+
+                const now = new Date();
+                const t = now.toLocaleTimeString("en-US", { hour12: false });
+                const d = Object.keys(data).length
+                    ? " " + JSON.stringify(data)
+                    : "";
+
+                const entry = document.createElement("div");
+                entry.className = "log-entry";
+                entry.innerHTML = `
+        <span class="log-time">${t}</span>
+        <span class="log-platform log-gtm">DL</span>
+        <span class="log-msg">event: <strong>${eventName}</strong>${d}</span>
+      `;
+                log.prepend(entry);
+            }
+
+            function showToast(msg, icon) {
+                toast.innerHTML = `<span class="toast-icon">${icon}</span>${msg}`;
+                toast.classList.add("show");
+                clearTimeout(toast._t);
+                toast._t = setTimeout(
+                    () => toast.classList.remove("show"),
+                    2800,
+                );
+            }
+
+            function clearLog() {
+                log.innerHTML = '<div class="log-empty">Log cleared.</div>';
+            }
+
+            // ── Single unified push function ─────────────────
+            function pushEvent(eventName, data = {}) {
+                window.dataLayer = window.dataLayer || [];
+                dataLayer.push({ event: eventName, ...data });
+                addLog(eventName, data);
+                showToast(`dataLayer: ${eventName}`, "");
+            }
+
+            // ── Form submit handler ───────────────────────────
+            function handleFormSubmit() {
+                const email = document.getElementById("lead-email").value;
+                if (!email || !email.includes("@")) {
+                    showToast("Please enter a valid email first", "");
+                    document.getElementById("lead-email").focus();
+                    return;
+                }
+
+                pushEvent("generate_lead", {
+                    event_method: "email_form",
+                    event_value: 1,
+                    event_currency: "USD",
+                    form_id: "hero-lead-form",
+                    has_email: true,
+                });
+
+                // Update UI
+                document.getElementById("lead-form-wrap").style.display =
+                    "none";
+                document.getElementById("success-msg").style.display = "block";
+                showToast("Lead event pushed to dataLayer!", "");
+            }
+
+            // ── Scroll depth tracking ────────────────────────
+            const depths = [25, 50, 75, 90];
+            const fired = new Set();
+            window.addEventListener("scroll", () => {
+                const scrollPct = Math.round(
+                    (window.scrollY /
+                        (document.body.scrollHeight - window.innerHeight)) *
+                        100,
+                );
+                depths.forEach((d) => {
+                    if (scrollPct >= d && !fired.has(d)) {
+                        fired.add(d);
+                        pushEvent("scroll_depth", { percent_scrolled: d });
+                    }
+                });
+            });
+
+            // ── Log page load ────────────────────────────────
+            window.addEventListener("load", () => {
+                addLog("gtm.js", { note: "GTM container loaded" });
+                addLog("page_view", {
+                    note: "automatic — GTM fires GA4 page_view + Meta PageView",
+                });
+            });
+        </script>
+    </body>
+</html>
